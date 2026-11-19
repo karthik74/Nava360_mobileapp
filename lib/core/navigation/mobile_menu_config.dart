@@ -166,7 +166,9 @@ const List<MobileMenuItem> kMobileMenu = [
   MobileMenuItem(key: 'hrms.announcements', label: 'Announcements', route: '/announcements', icon: Icons.campaign_rounded, module: MobileModule.hrms, order: 11),
   MobileMenuItem(key: 'hrms.policies', label: 'Policies', route: '/policies', icon: Icons.description_rounded, module: MobileModule.hrms, order: 12),
   MobileMenuItem(key: 'hrms.meetings', label: 'My Meetings', route: '/my-meetings', icon: Icons.event_rounded, module: MobileModule.hrms, order: 13),
-  MobileMenuItem(key: 'hrms.trainings', label: 'My Trainings', route: '/my-trainings', icon: Icons.school_rounded, module: MobileModule.hrms, order: 14),
+  // Training Team — learner side of the Nava Learning port (Knowledge Hub,
+  // Certification Program, attendance, certificates). Admin stays on web.
+  MobileMenuItem(key: 'hrms.trainingTeam', label: 'Training Team', route: '/training-team', icon: Icons.school_rounded, module: MobileModule.hrms, order: 14, requiredPermissions: ['TT_LEARN_OWN']),
   MobileMenuItem(key: 'hrms.assets', label: 'My Assets', route: '/assets', icon: Icons.devices_other_rounded, module: MobileModule.hrms, order: 15),
   MobileMenuItem(key: 'hrms.resignation', label: 'My Resignation', route: '/my-resignation', icon: Icons.logout_rounded, module: MobileModule.hrms, order: 16),
   MobileMenuItem(key: 'hrms.performance', label: 'My Performance', route: '/my-performance', icon: Icons.insights_rounded, module: MobileModule.hrms, order: 17, requiredPermissions: ['VIEW_SELF_PERFORMANCE']),

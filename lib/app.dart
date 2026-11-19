@@ -48,7 +48,13 @@ import 'features/team/team_screen.dart';
 import 'features/chat/chat_list_screen.dart';
 import 'features/chat/chat_thread_by_id_screen.dart';
 import 'features/meetings/meetings_screen.dart';
-import 'features/trainings/trainings_screen.dart';
+import 'features/training_team/attendance_screen.dart';
+import 'features/training_team/certificates_screen.dart';
+import 'features/training_team/content_viewer_screen.dart';
+import 'features/training_team/knowledge_hub_screen.dart';
+import 'features/training_team/tests_screen.dart';
+import 'features/training_team/training_team_home_screen.dart';
+import 'features/training_team/training_team_models.dart' show TtHubSection;
 import 'features/announcements/announcements_repository.dart';
 import 'features/announcements/announcements_screen.dart';
 import 'features/announcements/announcement_detail_screen.dart';
@@ -281,9 +287,52 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/my-meetings',
         builder: (_, __) => const MeetingsScreen(),
       ),
+      // Training Team (learner side). The retired Trainings module's
+      // /my-trainings link now lands here.
       GoRoute(
         path: '/my-trainings',
-        builder: (_, __) => const TrainingsScreen(),
+        redirect: (_, __) => '/training-team',
+      ),
+      GoRoute(
+        path: '/training-team',
+        builder: (_, __) => const TrainingTeamHomeScreen(),
+        routes: [
+          GoRoute(
+            path: 'hub',
+            builder: (_, __) => const KnowledgeHubScreen(),
+          ),
+          GoRoute(
+            path: 'hub/:section',
+            builder: (_, state) => HubSectionScreen(
+              section: state.pathParameters['section']!,
+              initial: state.extra is TtHubSection ? state.extra as TtHubSection : null,
+            ),
+          ),
+          GoRoute(
+            path: 'content/:id',
+            builder: (_, state) => ContentViewerScreen(
+              contentId: int.parse(state.pathParameters['id']!),
+            ),
+          ),
+          GoRoute(
+            path: 'tests',
+            builder: (_, __) => const TestsScreen(),
+          ),
+          GoRoute(
+            path: 'tests/:id',
+            builder: (_, state) => TestTakeScreen(
+              testId: int.parse(state.pathParameters['id']!),
+            ),
+          ),
+          GoRoute(
+            path: 'attendance',
+            builder: (_, __) => const TtAttendanceScreen(),
+          ),
+          GoRoute(
+            path: 'certificates',
+            builder: (_, __) => const TtCertificatesScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/announcements',
