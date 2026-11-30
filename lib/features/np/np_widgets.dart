@@ -13,6 +13,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/env.dart';
+import '../../core/photo_stamp.dart';
 import '../../core/pro_ui.dart';
 import '../../core/theme.dart';
 import 'np_models.dart';
@@ -872,11 +873,17 @@ Future<({double? lat, double? lng, double? accuracy})> npTryLocation({bool reque
 class NpPickedRef {
   final String path;
   final String name;
-  const NpPickedRef(this.path, this.name);
+  // GPS fix drawn on a stamped camera photo (null for gallery / PDF).
+  final double? latitude;
+  final double? longitude;
+  final double? accuracy;
+  final DateTime? capturedAt;
+  const NpPickedRef(this.path, this.name, {this.latitude, this.longitude, this.accuracy, this.capturedAt});
 }
 
-/// Camera / gallery / PDF chooser. Returns null when dismissed.
-Future<NpPickedRef?> npPickFile(BuildContext context, {bool allowPdf = true, bool imagesOnly = false}) async {
+/// Camera / gallery / PDF chooser. Returns null when dismissed. Camera photos
+/// get the GPS / time band unless [stamp] is false.
+Future<NpPickedRef?> npPickFile(BuildContext context, {bool allowPdf = true, bool imagesOnly = false, bool stamp = true}) async {
   final choice = await showModalBottomSheet<String>(
     context: context,
     builder: (_) => NpSheetFrame(
@@ -921,14 +928,19 @@ Future<NpPickedRef?> npPickFile(BuildContext context, {bool allowPdf = true, boo
     if (f?.path == null) return null;
     return NpPickedRef(f!.path!, f.name);
   }
-  final picked = await ImagePicker().pickImage(
+  final picked = await captureStampedPhoto(
     source: choice == 'camera' ? ImageSource.camera : ImageSource.gallery,
     imageQuality: 70,
     maxWidth: 1800,
+    stamp: stamp,
   );
   if (picked == null) return null;
   final name = picked.name.contains('.') ? picked.name : '${picked.name}.jpg';
-  return NpPickedRef(picked.path, name);
+  return NpPickedRef(picked.path, name,
+      latitude: picked.latitude,
+      longitude: picked.longitude,
+      accuracy: picked.accuracy,
+      capturedAt: picked.stamped ? picked.capturedAt : null);
 }
 
 /// Bottom-sheet uploader for one NP stage: doc type + number + caption +
@@ -1021,10 +1033,18 @@ class _UploadSheetState extends State<_UploadSheet> {
     });
     try {
       double? lat, lng;
+      DateTime? capturedAt;
       if (widget.captureGps) {
-        final loc = await npTryLocation();
-        lat = loc.lat;
-        lng = loc.lng;
+        if (_file!.latitude != null && _file!.longitude != null) {
+          // Same fix that is drawn on the stamped photo.
+          lat = _file!.latitude;
+          lng = _file!.longitude;
+          capturedAt = _file!.capturedAt;
+        } else {
+          final loc = await npTryLocation();
+          lat = loc.lat;
+          lng = loc.lng;
+        }
       }
       await widget.ref.read(npRepositoryProvider).uploadDocument(
             widget.candidateId,
@@ -1035,7 +1055,7 @@ class _UploadSheetState extends State<_UploadSheet> {
             caption: _caption.text,
             latitude: lat,
             longitude: lng,
-            capturedAt: DateTime.now(),
+            capturedAt: capturedAt ?? DateTime.now(),
             parentType: widget.parentType,
             parentId: widget.parentId,
           );

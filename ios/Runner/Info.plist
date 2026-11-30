@@ -39,11 +39,11 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Nava360 uses the camera so you can attach photos to a task and record video answers to a task's questions.</string>
+	<string>Nava360 uses the camera so you can attach photos to a task and record video answers to a task's questions. Photos you take are stamped with the date, time and your location.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to sign in to Nava360 quickly and securely.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Nava360 uses your location while you are checked in to record attendance tracking.</string>
+	<string>Nava360 uses your location while you are checked in to record attendance tracking, and to stamp photos you take in the app with the place and time they were taken.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Microphone access is required to record a voice message as evidence for your confidential concern, to record spoken answers on a task, and to talk to the AI assistant.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

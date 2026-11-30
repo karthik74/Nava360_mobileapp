@@ -193,7 +193,9 @@ class _NpCandidateFormScreenState extends ConsumerState<NpCandidateFormScreen> {
   }
 
   Future<void> _pickPhoto() async {
-    final picked = await npPickFile(context, imagesOnly: true);
+    // stamp: false — this is the candidate's portrait, shown as an avatar; a
+    // location band under a face photo would look broken there.
+    final picked = await npPickFile(context, imagesOnly: true, stamp: false);
     if (picked == null) return;
     await _uploadPhoto(picked.path, picked.name);
   }
