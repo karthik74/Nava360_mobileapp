@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/env.dart';
+import '../../core/photo_stamp.dart';
 import '../../core/pro_ui.dart';
 import '../../core/text_formatters.dart';
 import '../../core/theme.dart';
@@ -1118,10 +1119,11 @@ class _FileFieldState extends ConsumerState<_FileField> {
       if (clip != null) await _uploadPaths([(clip.path, clip.name)]);
       return;
     }
-    final shot = await picker.pickImage(
-      source: ImageSource.camera,
+    final shot = await captureStampedPhoto(
+      picker: picker,
       imageQuality: 70,
       maxWidth: 2000,
+      stamp: true, // GPS / time band under task-form photos
     );
     if (shot != null) await _uploadPaths([(shot.path, shot.name)]);
   }

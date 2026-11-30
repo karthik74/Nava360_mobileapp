@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/env.dart';
+import '../../core/photo_stamp.dart';
 import '../../core/pro_ui.dart';
 import '../../core/secure_screen.dart';
 import '../../core/theme.dart';
@@ -354,11 +355,12 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
     try {
       // Downscale to a 1920px max edge + re-encode (quality 82) so a multi-MB
       // phone photo uploads small — parity with the web compressImage().
-      final picked = await ImagePicker().pickImage(
+      final picked = await captureStampedPhoto(
         source: source,
         maxWidth: 1920,
         maxHeight: 1920,
         imageQuality: 82,
+        stamp: true, // camera shots get the GPS / time band
       );
       if (picked != null) {
         await _promptCaptionAndSend(picked.path, picked.name, isImage: true);

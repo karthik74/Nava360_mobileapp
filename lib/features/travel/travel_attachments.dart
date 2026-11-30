@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/photo_stamp.dart';
 import '../../core/pro_ui.dart';
 import '../../core/theme.dart';
 import 'travel_models.dart';
@@ -90,8 +91,9 @@ class TravelFilePicker extends StatelessWidget {
       ),
     );
     if (source == null) return;
-    final picked =
-        await ImagePicker().pickImage(source: source, imageQuality: 80, maxWidth: 2000);
+    final picked = await captureStampedPhoto(
+        source: source, imageQuality: 80, maxWidth: 2000,
+        stamp: true); // camera receipts get the GPS / time band
     if (picked == null) return;
     files.add(TravelUploadFile(path: picked.path, fileName: _name(picked.path, 'jpg')));
     onChanged();

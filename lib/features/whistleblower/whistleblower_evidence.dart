@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../../core/photo_stamp.dart';
 import '../../core/pro_ui.dart';
 import '../../core/theme.dart';
 import 'whistleblower_models.dart';
@@ -83,7 +84,9 @@ class EvidenceSection extends StatelessWidget {
       ),
     );
     if (source == null) return;
-    final picked = await ImagePicker().pickImage(source: source, imageQuality: 80, maxWidth: 2000);
+    // stamp: false — reports can be anonymous; burning the reporter's location
+    // into the evidence photo would give them away.
+    final picked = await captureStampedPhoto(source: source, imageQuality: 80, maxWidth: 2000, stamp: false);
     if (picked == null) return;
     evidence.add(EvidenceFile(path: picked.path, fileName: _name(picked.path, 'jpg'), category: 'image'));
     onChanged();

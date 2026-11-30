@@ -51,6 +51,9 @@ dependencies:
   # Task form attachments — capture photos and pick documents
   image_picker: ^1.1.2
   file_picker: ^8.1.2
+  # GPS photo stamp (lib/core/photo_stamp.dart): JPEG decode/compose/encode
+  # in a background isolate. Was already locked as a transitive dependency.
+  image: ^4.10.1
 
   # PDF generation + page rasterising (PO document, letterhead overlay)
   pdf: ^3.11.1

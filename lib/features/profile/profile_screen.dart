@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/branding.dart';
+import '../../core/photo_stamp.dart';
 import '../../core/pro_ui.dart';
 import '../../core/theme.dart';
 import '../attendance/sign_out_guard.dart';
@@ -479,10 +480,13 @@ class _ProfileAvatarState extends ConsumerState<_ProfileAvatar> {
     final empId = widget.user.employeeId;
     if (empId == null) return;
     try {
-      final picked = await ImagePicker().pickImage(
+      final picked = await captureStampedPhoto(
         source: source,
         maxWidth: 1024,
         imageQuality: 85,
+        // stamp: false — profile picture is shown as an avatar; a location
+        // band under a face photo would look broken there.
+        stamp: false,
       );
       if (picked == null) return;
       setState(() => _busy = true);

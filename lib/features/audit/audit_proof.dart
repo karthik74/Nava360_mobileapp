@@ -19,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/photo_stamp.dart';
 import '../../core/pro_ui.dart';
 import '../../core/theme.dart';
 import 'audit_repository.dart';
@@ -94,10 +95,11 @@ Future<bool> capturePhotoProof(
   final source = await _pickSource(context);
   if (source == null || !context.mounted) return false;
 
-  final picked = await ImagePicker().pickImage(
+  final picked = await captureStampedPhoto(
     source: source,
     imageQuality: 60, // COMPRESSION
     maxWidth: 1600,
+    stamp: true, // camera shots get the GPS / time band; gallery picks don't
   );
   if (picked == null) return false;
   if (!context.mounted) return false;
@@ -107,8 +109,13 @@ Future<bool> capturePhotoProof(
     const SnackBar(content: Text('Uploading photo proof…')),
   );
 
-  final loc = await _tryLocation();
-  final capturedAt = DateTime.now().toIso8601String();
+  // Send the same fix (and time) that is drawn on the photo; otherwise read
+  // GPS as before.
+  final loc = picked.hasFix
+      ? (lat: picked.latitude, lng: picked.longitude)
+      : await _tryLocation();
+  final capturedAt =
+      (picked.stamped ? picked.capturedAt : DateTime.now()).toIso8601String();
   final fileName = picked.name.contains('.') ? picked.name : '${picked.name}.jpg';
 
   try {

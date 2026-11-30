@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 
+import '../../core/photo_stamp.dart';
 import '../../core/pro_ui.dart';
 import '../../core/theme.dart';
 import '../files/file_repository.dart';
@@ -106,7 +106,7 @@ class _ItAssetFillScreenState extends ConsumerState<ItAssetFillScreen> {
     String? path;
     String? name;
     if (isPhoto) {
-      final picked = await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 85);
+      final picked = await captureStampedPhoto(imageQuality: 85, stamp: true); // GPS / time band on the asset photo
       path = picked?.path;
       name = picked?.name;
     } else {
