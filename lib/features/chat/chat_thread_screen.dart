@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/api_client.dart';
+import '../../core/branding.dart';
 import '../../core/env.dart';
 import '../../core/secure_screen.dart';
 import '../../core/theme.dart';
@@ -19,6 +21,7 @@ import 'chat_repository.dart';
 import 'chat_socket_service.dart';
 import 'forward_message_screen.dart';
 import 'group_info_screen.dart';
+import 'kannada_picker.dart';
 
 class ChatThreadScreen extends ConsumerStatefulWidget {
   const ChatThreadScreen({
@@ -48,6 +51,8 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
 
   /// The message currently being replied to (null = not replying).
   ChatMessage? _replyingTo;
+  // "ಕ" button: Kannada picked for the current English, sent as "English\nKannada".
+  KannadaPick? _kannada;
 
   /// The current "@..." token being typed (without the @); null = not tagging.
   String? _mentionQuery;
@@ -121,12 +126,15 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
   }
 
   Future<void> _send() async {
-    final text = _msgCtrl.text.trim();
-    if (text.isEmpty || _sending) return;
+    final typed = _msgCtrl.text.trim();
+    if (typed.isEmpty || _sending) return;
+    final kn = _kannada;
+    final text = kn != null && kn.forText == typed ? '$typed\n${kn.kannada}' : typed;
     final replyId = _replyingTo?.id;
     setState(() {
       _sending = true;
       _replyingTo = null;
+      _kannada = null;
     });
     _msgCtrl.clear();
     try {
@@ -193,9 +201,26 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
   static final _mentionRegExp = RegExp(r'(^|\s)@([^\s@]*)$');
 
   /// Recomputes the active @token (the word being typed before the caret).
+  Future<void> _openKannada() async {
+    final typed = _msgCtrl.text.trim();
+    if (typed.isEmpty) return;
+    if (typed.length > kannadaMaxChars) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Kannada works up to $kannadaMaxChars characters')),
+      );
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    final pick = await showKannadaPicker(context, ref.read(apiClientProvider), typed);
+    if (pick != null && mounted) setState(() => _kannada = pick);
+  }
+
   void _onTextChanged() {
     final sel = _msgCtrl.selection;
     final text = _msgCtrl.text;
+    if (_kannada != null && _kannada!.forText != text.trim()) {
+      setState(() => _kannada = null);
+    }
     String? query;
     if (sel.isValid && sel.start == sel.end && sel.start >= 0 && sel.start <= text.length) {
       final upToCaret = text.substring(0, sel.start);
@@ -1072,11 +1097,19 @@ class _ChatThreadScreenState extends ConsumerState<ChatThreadScreen> {
                   privately: _replyingTo!.conversationId != conv.id,
                   onCancel: () => setState(() => _replyingTo = null),
                 ),
+              if (_kannada != null)
+                KannadaComposerBar(
+                  pick: _kannada!,
+                  onRemove: () => setState(() => _kannada = null),
+                ),
               // ── Input bar styled like WhatsApp ────────────────────────────
               _InputBar(
                 controller: _msgCtrl,
                 sending: _sending,
                 onSend: _send,
+                onKannada: ref.watch(brandingProvider).featureEnabled('FEATURE_KANNADA_TRANSLATE')
+                    ? _openKannada
+                    : null,
                 onEmoji: _showEmojiPicker,
                 onAttach: _pickAttachment,
               ),
@@ -1788,12 +1821,15 @@ class _InputBar extends StatelessWidget {
     required this.onSend,
     required this.onEmoji,
     required this.onAttach,
+    this.onKannada,
   });
   final TextEditingController controller;
   final bool sending;
   final VoidCallback onSend;
   final VoidCallback onEmoji;
   final VoidCallback onAttach;
+  /// "ಕ" English → Kannada button; null hides it (feature off).
+  final VoidCallback? onKannada;
 
   @override
   Widget build(BuildContext context) {
@@ -1860,6 +1896,16 @@ class _InputBar extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (onKannada != null)
+                    IconButton(
+                      tooltip: 'Add Kannada',
+                      icon: const Text('ಕ',
+                          style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF008069))),
+                      onPressed: onKannada,
+                    ),
                   IconButton(
                     icon: const Icon(Icons.attach_file_rounded,
                         color: Color(0xFF8696A0), size: 22),
